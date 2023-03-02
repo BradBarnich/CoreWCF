@@ -45,6 +45,7 @@ namespace CoreWCF.Runtime
             _originalTimeout = timeout;
             _deadline = DateTime.MaxValue;
             _deadlineSet = (timeout == TimeSpan.MaxValue || timeout == Timeout.InfiniteTimeSpan);
+            _cancellationToken = CancellationToken.None;
         }
 
         public CancellationToken GetCancellationToken()
