@@ -13,20 +13,25 @@ namespace CoreWCF.Channels
 {
     public abstract class MessageFault
     {
-        internal static MessageFault CreateFault(FaultCode code, string reason)
+        public static MessageFault CreateFault(FaultCode code, string reason)
         {
             return CreateFault(code, new FaultReason(reason));
         }
 
-        internal static MessageFault CreateFault(FaultCode code, FaultReason reason)
+        public static MessageFault CreateFault(FaultCode code, FaultReason reason)
         {
             return CreateFault(code, reason, null, null, "", "");
         }
 
-        internal static MessageFault CreateFault(FaultCode code, FaultReason reason, object detail)
+        public static MessageFault CreateFault(FaultCode code, FaultReason reason, object detail)
         {
             return CreateFault(code, reason, detail, DataContractSerializerDefaults.CreateSerializer(
                 (detail == null ? typeof(object) : detail.GetType()), int.MaxValue/*maxItems*/), "", "");
+        }
+
+        public static MessageFault CreateFault(FaultCode code, FaultReason reason, object detail, XmlObjectSerializer serializer)
+        {
+            return CreateFault(code, reason, detail, serializer, "", "");
         }
 
         public static MessageFault CreateFault(FaultCode code, FaultReason reason, object detail, XmlObjectSerializer serializer, string actor, string node)
