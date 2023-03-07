@@ -513,23 +513,24 @@ namespace CoreWCF.Channels
                     }
                 }
                 XmlDictionaryWriter xmlWriter = _streamedWriterPool.Take();
-                if (xmlWriter == null)
+                if (xmlWriter == null || !(xmlWriter is IXmlTextWriterInitializer))
                 {
                     xmlWriter = XmlDictionaryWriter.CreateTextWriter(stream, _writeEncoding, false);
                 }
-                // TODO: Use the reinitialization API's once moved to .Net Standard 2.0
-                //else
-                //{
-                //    ((IXmlTextWriterInitializer)xmlWriter).SetOutput(stream, this.writeEncoding, false);
-                //}
+                else
+                {
+                    ((IXmlTextWriterInitializer)xmlWriter).SetOutput(stream, _writeEncoding, false);
+                }
                 return xmlWriter;
             }
 
             private void ReturnStreamedWriter(XmlWriter xmlWriter)
             {
                 xmlWriter.Dispose();
-                // TODO: Use the reinitialization API's once moved to .Net Standard 2.0
-                //streamedWriterPool.Return((XmlDictionaryWriter)xmlWriter);
+                if (xmlWriter is IXmlTextWriterInitializer)
+                {
+                    _streamedWriterPool.Return((XmlDictionaryWriter)xmlWriter);
+                }
             }
 
             private TextBufferedMessageWriter TakeBufferedWriter()
@@ -681,7 +682,6 @@ namespace CoreWCF.Channels
                     XmlDictionaryReader xmlReader = _readerPool.Take();
                     if (xmlReader == null)
                     {
-                        // TODO: Use the reinitialization API's once moved to .Net Standard 2.0
                         xmlReader = XmlDictionaryReader.CreateTextReader(buffer.Array, buffer.Offset, buffer.Count, _encoding, Quotas, _onClose);
                     }
                     else
@@ -704,7 +704,7 @@ namespace CoreWCF.Channels
             private class TextBufferedMessageWriter : BufferedMessageWriter
             {
                 private readonly TextMessageEncoder _messageEncoder;
-                //XmlDictionaryWriter writer;
+                private XmlDictionaryWriter _writer;
 
                 public TextBufferedMessageWriter(TextMessageEncoder messageEncoder)
                 {
@@ -731,19 +731,17 @@ namespace CoreWCF.Channels
                 {
                     if (_messageEncoder._optimizeWriteForUTF8)
                     {
-                        //XmlDictionaryWriter returnedWriter = writer;
-                        //if (returnedWriter == null)
-                        //{
-                        //    returnedWriter = XmlDictionaryWriter.CreateTextWriter(stream, messageEncoder.writeEncoding, false);
-                        //}
-                        //else
-                        //{
-                        //    writer = null;
-                        //    ((IXmlTextWriterInitializer)returnedWriter).SetOutput(stream, messageEncoder.writeEncoding, false);
-                        //}
-                        //return returnedWriter;
-                        // TODO: Use IXmlTextWriterInitializer when moved to .Net Standard 2.0
-                        return XmlDictionaryWriter.CreateTextWriter(stream, _messageEncoder._writeEncoding, false);
+                        XmlDictionaryWriter returnedWriter = _writer;
+                        if (returnedWriter == null || !(returnedWriter is IXmlTextWriterInitializer))
+                        {
+                            returnedWriter = XmlDictionaryWriter.CreateTextWriter(stream, _messageEncoder._writeEncoding, false);
+                        }
+                        else
+                        {
+                            _writer = null;
+                            ((IXmlTextWriterInitializer)returnedWriter).SetOutput(stream, _messageEncoder._writeEncoding, false);
+                        }
+                        return returnedWriter;
                     }
                     else
                     {
@@ -757,12 +755,11 @@ namespace CoreWCF.Channels
                     writer.Flush();
                     writer.Dispose();
 
-                    // TODO: Use IXmlTextWriterInitializer reuse once moved to .Net Standard 2.0
-                    //if (messageEncoder.optimizeWriteForUTF8)
-                    //{
-                    //    if (this.writer == null)
-                    //        this.writer = writer;
-                    //}
+                    if (_messageEncoder._optimizeWriteForUTF8)
+                    {
+                        if (_writer == null && writer is IXmlTextWriterInitializer)
+                            _writer = writer;
+                    }
                 }
             }
         }
