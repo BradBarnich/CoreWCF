@@ -12,7 +12,7 @@ using CoreWCF.Runtime;
 
 namespace CoreWCF.Dispatcher
 {
-    internal delegate Task<MessageRpc> MessageRpcProcessor(MessageRpc rpc);
+    internal delegate Task MessageRpcProcessor(MessageRpc rpc);
 
     internal delegate Task MessageRpcErrorHandler(MessageRpc rpc);
 
@@ -463,9 +463,8 @@ namespace CoreWCF.Dispatcher
             }
         }
 
-        internal async Task<MessageRpc> ProcessAsync(bool isOperationContextSet)
+        internal async Task ProcessAsync(bool isOperationContextSet)
         {
-            MessageRpc result = this;
             //using (ServiceModelActivity.BoundOperation(this.Activity))
             //{
             // bool completed = true;
@@ -527,8 +526,6 @@ namespace CoreWCF.Dispatcher
                     throw DiagnosticUtility.ExceptionUtility.ThrowHelperFatal(e.Message, e);
                 }
             }
-
-            return this;
             //}
         }
 

@@ -215,7 +215,7 @@ namespace CoreWCF.Dispatcher
             }
         }
 
-        private async Task<MessageRpc> ReplyAsync(MessageRpc rpc)
+        private async Task ReplyAsync(MessageRpc rpc)
         {
             rpc.RequestContextThrewOnReply = true;
             rpc.SuccessfullySendReply = false;
@@ -259,15 +259,13 @@ namespace CoreWCF.Dispatcher
                     rpc.CanSendReply = false;
                 }
             }
-
-            return rpc;
         }
 
-        internal Task<MessageRpc> DispatchAsync(MessageRpc rpc, bool isOperationContextSet)
+        internal Task DispatchAsync(MessageRpc rpc, bool isOperationContextSet)
         {
             rpc.ErrorProcessor = ProcessError;
             rpc.AsyncProcessor = ProcessMessageAsync;
-            Task<MessageRpc> task = rpc.ProcessAsync(isOperationContextSet);
+            Task task = rpc.ProcessAsync(isOperationContextSet);
             rpc._processCallReturned = true;
             return task;
         }
@@ -485,7 +483,7 @@ namespace CoreWCF.Dispatcher
                 : null;
         }
 
-        internal async Task<MessageRpc> ProcessMessageAsync(MessageRpc rpc)
+        internal async Task ProcessMessageAsync(MessageRpc rpc)
         {
             ReceiveContextRPCFacet_CreatIfRequired_Shim(rpc);
 
@@ -656,8 +654,6 @@ namespace CoreWCF.Dispatcher
             {
                 rpc.EnsureReceive();
             }
-
-            return rpc;
         }
 
         private async Task ProcessError(MessageRpc rpc)
